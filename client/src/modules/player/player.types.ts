@@ -1,12 +1,14 @@
-import type { Song } from "../../components/music/music.types";
+import type { Song } from "@/types/music.types";
 
-export type { Song };
+export type RepeatMode = "off" | "one" | "all";
 
 export interface PlayerState {
-  isPlaying: boolean;
   currentSong: Song | null;
   queue: Song[];
-  volume: number;
-  progress: number;
-  duration: number;
+  isPlaying: boolean;
+  volume: number; // 0 - 100
+  progress: number; // seconds
+  duration: number; // seconds
+  shuffle: boolean;
+  repeat: RepeatMode;
 }

@@ -1,4 +1,4 @@
-import { Artist } from "./music.types";
+import type { Artist } from "./music.types";
 import { Link } from "react-router-dom";
 
 interface ArtistCardProps {

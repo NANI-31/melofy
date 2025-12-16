@@ -1,14 +1,18 @@
-import { useAppDispatch, useAppSelector } from "@/app/index";
+import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import {
   playSong,
   pauseSong,
+  resumeSong,
   setQueue,
-  nextSong,
-  previousSong,
+  playNext,
+  playPrevious,
   setVolume,
   seekTo,
+  toggleShuffle,
+  setRepeat,
 } from "@/modules/player/player.slice";
-import { Song } from "@/modules/player/player.types";
+import type { Song } from "@/types/music.types";
+import type { RepeatMode } from "@/modules/player/player.types";
 
 export const usePlayer = () => {
   const dispatch = useAppDispatch();
@@ -21,14 +25,20 @@ export const usePlayer = () => {
 
     pause: () => dispatch(pauseSong()),
 
+    resume: () => dispatch(resumeSong()),
+
     setQueue: (songs: Song[]) => dispatch(setQueue(songs)),
 
-    next: () => dispatch(nextSong()),
+    next: () => dispatch(playNext()),
 
-    previous: () => dispatch(previousSong()),
+    previous: () => dispatch(playPrevious()),
 
     setVolume: (value: number) => dispatch(setVolume(value)),
 
     seek: (time: number) => dispatch(seekTo(time)),
+
+    toggleShuffle: () => dispatch(toggleShuffle()),
+
+    setRepeat: (mode: RepeatMode) => dispatch(setRepeat(mode)),
   };
 };

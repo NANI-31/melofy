@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { useUser } from "@/hooks/useUser";
+import { useUser } from "@/hooks";
+import { SongList } from "@/components/music";
 
 const LikedSongs = () => {
   const { likedSongs, loadLikedSongs } = useUser();
@@ -9,15 +10,9 @@ const LikedSongs = () => {
   }, []);
 
   return (
-    <div className="p-6">
+    <div>
       <h2 className="text-xl font-semibold mb-4">Liked Songs</h2>
-      <ul className="space-y-2">
-        {likedSongs.map((id) => (
-          <li key={id} className="border p-2 rounded">
-            Song ID: {id}
-          </li>
-        ))}
-      </ul>
+      <SongList songs={likedSongs} />
     </div>
   );
 };

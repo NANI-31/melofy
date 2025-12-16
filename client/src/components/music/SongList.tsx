@@ -1,5 +1,5 @@
 import SongCard from "./SongCard";
-import { Song } from "./music.types";
+import type { Song } from "./music.types";
 
 interface SongListProps {
   songs: Song[];

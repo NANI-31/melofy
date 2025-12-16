@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { useAuth } from "@/hooks";
-import { NavItem } from "./layout.types";
+import { type NavItem } from "./layout.types";
 
 const Sidebar = () => {
   const { user } = useAuth();
@@ -11,6 +11,7 @@ const Sidebar = () => {
     { label: "Playlists", path: "/playlists" },
     { label: "Liked Songs", path: "/liked", role: "user" },
     { label: "Artist Studio", path: "/artist/dashboard", role: "artist" },
+    { label: "Upload Album", path: "/artist/upload-album", role: "artist" },
     { label: "Admin Panel", path: "/admin", role: "admin" },
   ];
 

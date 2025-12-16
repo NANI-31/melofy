@@ -91,7 +91,7 @@ export const Sidebar: React.FC = () => {
           </h3>
           <div className="space-y-2">
             <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[#666] hover:bg-[#FAF3E0] hover:text-[#4A3B2C] transition-all duration-200 text-left">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#8050e0] to-[#502890] flex items-center justify-center opacity-80">
+              <div className="w-8 h-8 rounded-lg bg-linear-to-br from-[#8050e0] to-[#502890] flex items-center justify-center opacity-80">
                 <Heart size={14} className="text-white fill-current" />
               </div>
               <span>Liked Songs</span>

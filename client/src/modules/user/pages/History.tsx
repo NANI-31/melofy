@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { useUser } from "@/hooks/useUser";
+import { useUser } from "@/hooks";
+import HistoryRow from "../components/HistoryRow";
 
 const History = () => {
   const { history, loadHistory } = useUser();
@@ -9,15 +10,14 @@ const History = () => {
   }, []);
 
   return (
-    <div className="p-6">
+    <div>
       <h2 className="text-xl font-semibold mb-4">Listening History</h2>
-      <ul className="space-y-2">
-        {history.map((id) => (
-          <li key={id} className="border p-2 rounded">
-            Song ID: {id}
-          </li>
+
+      <div>
+        {history.map((song) => (
+          <HistoryRow key={song._id} song={song} />
         ))}
-      </ul>
+      </div>
     </div>
   );
 };

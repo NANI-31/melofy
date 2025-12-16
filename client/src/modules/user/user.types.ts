@@ -1,3 +1,5 @@
+import type { Song } from "@/types/music.types";
+
 export interface User {
   _id: string;
   name: string;
@@ -9,9 +11,9 @@ export interface User {
 
 export interface UserState {
   profile: User | null;
-  likedSongs: string[];
-  history: string[];
-  isLoading: boolean;
+  likedSongs: Song[];
+  history: Song[];
+  loading: boolean;
   error: string | null;
 }
 

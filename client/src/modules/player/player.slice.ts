@@ -1,58 +1,125 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { PlayerState, Song } from "./player.types";
+import type { PlayerState, RepeatMode } from "./player.types";
+import type { Song } from "@/types/music.types";
+import { playerEngine } from "./player.engine";
+import { AUDIO } from "@/utils/constants";
 
 const initialState: PlayerState = {
-  isPlaying: false,
   currentSong: null,
   queue: [],
-  volume: 50,
+  isPlaying: false,
+  volume: AUDIO.DEFAULT_VOLUME,
   progress: 0,
   duration: 0,
+  shuffle: false,
+  repeat: "off",
 };
 
 const playerSlice = createSlice({
   name: "player",
   initialState,
   reducers: {
-    playSong: (state, action: PayloadAction<Song>) => {
-      state.isPlaying = true;
+    /* ===== CORE ===== */
+
+    playSong(state, action: PayloadAction<Song>) {
       state.currentSong = action.payload;
-    },
-    pauseSong: (state) => {
-      state.isPlaying = false;
-    },
-    resumeSong: (state) => {
       state.isPlaying = true;
+      state.progress = 0;
+
+      playerEngine.load(action.payload);
+      playerEngine.play();
+      playerEngine.setVolume(state.volume);
     },
-    setQueue: (state, action: PayloadAction<Song[]>) => {
+
+    pauseSong(state) {
+      state.isPlaying = false;
+      playerEngine.pause();
+    },
+
+    resumeSong(state) {
+      state.isPlaying = true;
+      playerEngine.play();
+    },
+
+    /* ===== QUEUE ===== */
+
+    setQueue(state, action: PayloadAction<Song[]>) {
       state.queue = action.payload;
     },
-    nextSong: (state) => {
-      // Logic for next song (simplified)
-      const currentIndex = state.queue.findIndex(
+
+    playNext(state) {
+      if (!state.currentSong || !state.queue.length) return;
+
+      const index = state.queue.findIndex(
         (s) => s._id === state.currentSong?._id
       );
-      if (currentIndex !== -1 && currentIndex < state.queue.length - 1) {
-        state.currentSong = state.queue[currentIndex + 1];
+
+      let nextIndex = index + 1;
+
+      if (nextIndex >= state.queue.length) {
+        if (state.repeat === "all") {
+          nextIndex = 0;
+        } else {
+          state.isPlaying = false;
+          return;
+        }
       }
+
+      state.currentSong = state.queue[nextIndex];
+      playerEngine.load(state.currentSong);
+      playerEngine.play();
     },
-    previousSong: (state) => {
-      // Logic for previous song (simplified)
-      const currentIndex = state.queue.findIndex(
+
+    playPrevious(state) {
+      if (!state.currentSong || !state.queue.length) return;
+
+      const index = state.queue.findIndex(
         (s) => s._id === state.currentSong?._id
       );
-      if (currentIndex > 0) {
-        state.currentSong = state.queue[currentIndex - 1];
-      }
+
+      const prevIndex = index > 0 ? index - 1 : 0;
+      state.currentSong = state.queue[prevIndex];
+
+      playerEngine.load(state.currentSong);
+      playerEngine.play();
     },
-    setVolume: (state, action: PayloadAction<number>) => {
+
+    /* ===== CONTROLS ===== */
+
+    seekTo(state, action: PayloadAction<number>) {
+      state.progress = action.payload;
+      playerEngine.seek(action.payload);
+    },
+
+    setVolume(state, action: PayloadAction<number>) {
       state.volume = action.payload;
+      playerEngine.setVolume(action.payload);
     },
-    seekTo: (state, action: PayloadAction<number>) => {
+
+    toggleShuffle(state) {
+      state.shuffle = !state.shuffle;
+    },
+
+    setRepeat(state, action: PayloadAction<RepeatMode>) {
+      state.repeat = action.payload;
+    },
+
+    /* ===== ENGINE CALLBACKS ===== */
+
+    setProgress(state, action: PayloadAction<number>) {
       state.progress = action.payload;
     },
-    setDuration: (state, action: PayloadAction<number>) => {
+
+    setDuration(state, action: PayloadAction<number>) {
       state.duration = action.payload;
+    },
+
+    setPlaying(state) {
+      state.isPlaying = true;
+    },
+
+    setPaused(state) {
+      state.isPlaying = false;
     },
   },
 });
@@ -62,11 +129,16 @@ export const {
   pauseSong,
   resumeSong,
   setQueue,
-  nextSong,
-  previousSong,
-  setVolume,
+  playNext,
+  playPrevious,
   seekTo,
+  setVolume,
+  toggleShuffle,
+  setRepeat,
+  setProgress,
   setDuration,
+  setPlaying,
+  setPaused,
 } = playerSlice.actions;
 
 export default playerSlice.reducer;

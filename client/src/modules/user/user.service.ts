@@ -1,9 +1,10 @@
-import apiClient from "@/services/apiClient";
+import { userApi } from "@/services/user.api";
 import type { User, UpdateProfilePayload } from "./user.types";
+import type { Song } from "@/types/music.types";
 
 export const userService = {
   async getProfile(): Promise<User> {
-    const res = await apiClient.get("/users/me");
+    const res = await userApi.getProfile();
     return res.data.data;
   },
 
@@ -14,20 +15,17 @@ export const userService = {
       formData.append("avatar", payload.avatar);
     }
 
-    const res = await apiClient.put("/users/me", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
-
+    const res = await userApi.updateProfile(formData);
     return res.data.data;
   },
 
-  async getLikedSongs(): Promise<string[]> {
-    const res = await apiClient.get("/users/liked-songs");
+  async getLikedSongs(): Promise<Song[]> {
+    const res = await userApi.getLikedSongs();
     return res.data.data;
   },
 
-  async getHistory(): Promise<string[]> {
-    const res = await apiClient.get("/users/history");
+  async getHistory(): Promise<Song[]> {
+    const res = await userApi.getHistory();
     return res.data.data;
   },
 };

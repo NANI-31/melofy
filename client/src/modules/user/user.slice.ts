@@ -1,4 +1,8 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import {
+  createAsyncThunk,
+  createSlice,
+  type SerializedError,
+} from "@reduxjs/toolkit";
 import type { UserState, UpdateProfilePayload } from "./user.types";
 import { userService } from "./user.service";
 
@@ -6,64 +10,43 @@ const initialState: UserState = {
   profile: null,
   likedSongs: [],
   history: [],
-  isLoading: false,
+  loading: false,
   error: null,
 };
 
+/* ===== THUNKS ===== */
+
 export const fetchUserProfile = createAsyncThunk(
   "user/fetchProfile",
-  async (_, { rejectWithValue }) => {
-    try {
-      return await userService.getProfile();
-    } catch (err: any) {
-      return rejectWithValue(err.response?.data?.message);
-    }
-  }
+  async () => userService.getProfile()
 );
 
 export const updateUserProfile = createAsyncThunk(
   "user/updateProfile",
-  async (payload: UpdateProfilePayload, { rejectWithValue }) => {
-    try {
-      return await userService.updateProfile(payload);
-    } catch (err: any) {
-      return rejectWithValue(err.response?.data?.message);
-    }
-  }
+  async (payload: UpdateProfilePayload) => userService.updateProfile(payload)
 );
 
 export const fetchLikedSongs = createAsyncThunk(
   "user/fetchLikedSongs",
-  async () => await userService.getLikedSongs()
+  async () => userService.getLikedSongs()
 );
 
-export const fetchHistory = createAsyncThunk(
-  "user/fetchHistory",
-  async () => await userService.getHistory()
+export const fetchHistory = createAsyncThunk("user/fetchHistory", async () =>
+  userService.getHistory()
 );
+
+/* ===== SLICE ===== */
 
 const userSlice = createSlice({
   name: "user",
   initialState,
   reducers: {
-    logoutUser: (state) => {
-      state.profile = null;
-      state.likedSongs = [];
-      state.history = [];
-    },
+    clearUserState: () => initialState,
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchUserProfile.pending, (state) => {
-        state.isLoading = true;
-      })
       .addCase(fetchUserProfile.fulfilled, (state, action) => {
         state.profile = action.payload;
-        state.isLoading = false;
-      })
-      .addCase(fetchUserProfile.rejected, (state, action) => {
-        state.error = action.payload as string;
-        state.isLoading = false;
       })
       .addCase(updateUserProfile.fulfilled, (state, action) => {
         state.profile = action.payload;
@@ -73,9 +56,32 @@ const userSlice = createSlice({
       })
       .addCase(fetchHistory.fulfilled, (state, action) => {
         state.history = action.payload;
-      });
+      })
+      .addMatcher(
+        (action): action is { type: string } =>
+          action.type.startsWith("user/") && action.type.endsWith("/pending"),
+        (state) => {
+          state.loading = true;
+          state.error = null;
+        }
+      )
+      .addMatcher(
+        (action): action is { type: string } =>
+          action.type.startsWith("user/") && action.type.endsWith("/fulfilled"),
+        (state) => {
+          state.loading = false;
+        }
+      )
+      .addMatcher(
+        (action): action is { type: string; error: SerializedError } =>
+          action.type.startsWith("user/") && action.type.endsWith("/rejected"),
+        (state, action) => {
+          state.loading = false;
+          state.error = action.error.message || "User error";
+        }
+      );
   },
 });
 
-export const { logoutUser } = userSlice.actions;
+export const { clearUserState } = userSlice.actions;
 export default userSlice.reducer;

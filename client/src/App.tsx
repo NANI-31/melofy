@@ -1,5 +1,5 @@
 import { AppProviders } from "./app/AppProviders";
-import { AppRoutes } from "./routes/AppRoutes";
+import { AppRoutes } from "./routes";
 
 function App() {
   return (
