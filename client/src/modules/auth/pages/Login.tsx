@@ -1,13 +1,21 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks";
+import { redirectByRole } from "@/utils/redirectByRole";
 
 export default function Login() {
   const [showPassword, setShowPassword] = React.useState(false);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
-  const { login, isLoading: loading } = useAuth();
+  const { login, user, isLoading: loading } = useAuth();
+
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (user) {
+      navigate(redirectByRole(user.role), { replace: true });
+    }
+  }, [user, navigate]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

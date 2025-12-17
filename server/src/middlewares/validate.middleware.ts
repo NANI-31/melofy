@@ -13,6 +13,9 @@ export const validate =
 
       next();
     } catch (error: any) {
+      console.log("Validation Failed for:", req.originalUrl);
+      console.log("Body:", req.body);
+      console.log("Query:", req.query);
       throw new ApiError(400, "Validation failed", true);
     }
   };

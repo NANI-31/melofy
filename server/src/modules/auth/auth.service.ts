@@ -50,7 +50,7 @@ class AuthService {
 
   async login(payload: LoginPayload): Promise<AuthResult> {
     const user = await UserModel.findOne({ email: payload.email }).select(
-      "+password"
+      "+password +refreshTokens"
     );
 
     if (!user) {

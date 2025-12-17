@@ -8,7 +8,7 @@ import type { JSX } from "react";
 /* ===== LAZY IMPORTS ===== */
 
 /* Public */
-// const Home = lazy(() => import("@/pages/Home"));
+const Home = lazy(() => import("@/modules/user/pages/Home"));
 const Search = lazy(() => import("@/modules/search/pages/Search"));
 
 /* Auth */
@@ -52,7 +52,7 @@ interface AppRoute {
 }
 const routeConfig: AppRoute[] = [
   /* Public */
-  // { path: ROUTES.HOME, element: <Home /> },
+  { path: ROUTES.HOME, element: <Home /> },
   { path: ROUTES.SEARCH, element: <Search /> },
   { path: ROUTES.LOGIN, element: <Login /> },
   { path: ROUTES.REGISTER, element: <Register /> },

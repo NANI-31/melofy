@@ -32,6 +32,10 @@ app.get("/health", (_req, res) => {
 /* -------------------- API ROUTES -------------------- */
 
 app.use("/api", routes);
+// app.use("/api/auth/register", (req, res) => {
+//   console.log(req.body);
+//   res.json({ message: "Register endpoint" });
+// });
 
 /* -------------------- GLOBAL ERROR HANDLER -------------------- */
 
